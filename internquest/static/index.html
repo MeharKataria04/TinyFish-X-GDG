@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InternQuest</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><h1>InternQuest</h1><p>An agent that reads real career pages and tells you which internships are actually open.</p></header>
+<main>
+<form id="form" class="panel">
+  <h2>Your profile</h2>
+  <label>Name<input name="name" required></label>
+  <label>College<input name="college" required></label>
+  <div class="row"><label>Degree<input name="degree" placeholder="B.Tech" required></label>
+  <label>Branch<input name="branch" placeholder="Computer Science" required></label></div>
+  <div class="row"><label>Year of study<input name="year" type="number" min="1" max="6" required></label>
+  <label>Graduation year<input name="grad_year" type="number" required></label></div>
+  <label>Skills (comma separated)<input name="skills" placeholder="Python, SQL, React" required></label>
+  <label>Preferred roles<input name="roles" placeholder="Software Engineer, Backend"></label>
+  <label>Preferred locations<input name="locations" placeholder="Bengaluru, Remote"></label>
+  <label>Work mode<select name="work_mode"><option>Remote</option><option>Hybrid</option><option>On-site</option></select></label>
+  <label>Target companies (optional)<input name="companies" placeholder="Atlassian, Stripe"></label>
+  <label>Search mode<select name="mode">
+    <option value="discover">Discover for me</option><option value="targets">My target companies</option><option value="hybrid">Hybrid: targets, then others</option></select></label>
+  <button id="go">Find internships</button><p id="msg" role="alert"></p>
+</form>
+<section>
+  <div class="panel"><h2>Progress</h2><ul id="log"><li>Nothing running yet.</li></ul></div>
+  <div class="panel filters">
+    <input id="f-company" placeholder="Company"><input id="f-location" placeholder="Location">
+    <label>Min score <input id="f-score" type="number" min="0" max="100" value="0"></label>
+    <select id="f-status"><option value="">Any status</option><option>OPEN</option><option>CLOSED</option><option>UNVERIFIED</option></select>
+  </div>
+  <div id="results"></div>
+  <details class="panel" id="errbox" hidden><summary>Pages that could not be read</summary><ul id="errors"></ul></details>
+</section>
+</main>
+<script src="app.js"></script></body></html>
