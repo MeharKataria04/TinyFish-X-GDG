@@ -27,7 +27,7 @@ Form -> app.py (validate) -> pipeline.py (background thread)
 - `dedupe.py` - removes duplicate listings.
 - `pipeline.py` - runs the search in a background thread.
 - `app.py` - Flask routes and input validation.
-- `static/` - the dashboard (HTML, CSS, JS).
+- `static/` - the responsive internship dashboard (HTML, CSS, JS), including profile preferences, search progress, match insights, filters, and a saved theme preference.
 - `tests/test_logic.py` - tests for status, scoring and dedupe.
 
 ## Questions a teacher might ask

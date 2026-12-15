@@ -1,36 +1,297 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>InternQuest</title><link rel="stylesheet" href="style.css"></head>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101211">
+  <meta name="description" content="Find verified internships matched to your skills and career goals.">
+  <title>InternQuest — Internship discovery</title>
+  <link rel="stylesheet" href="style.css">
+</head>
 <body>
-<header><h1>InternQuest</h1><p>An agent that reads real career pages and tells you which internships are actually open.</p></header>
-<main>
-<form id="form" class="panel">
-  <h2>Your profile</h2>
-  <label>Name<input name="name" required></label>
-  <label>College<input name="college" required></label>
-  <div class="row"><label>Degree<input name="degree" placeholder="B.Tech" required></label>
-  <label>Branch<input name="branch" placeholder="Computer Science" required></label></div>
-  <div class="row"><label>Year of study<input name="year" type="number" min="1" max="6" required></label>
-  <label>Graduation year<input name="grad_year" type="number" required></label></div>
-  <label>Skills (comma separated)<input name="skills" placeholder="Python, SQL, React" required></label>
-  <label>Preferred roles<input name="roles" placeholder="Software Engineer, Backend"></label>
-  <label>Preferred locations<input name="locations" placeholder="Bengaluru, Remote"></label>
-  <label>Work mode<select name="work_mode"><option>Remote</option><option>Hybrid</option><option>On-site</option></select></label>
-  <label>Target companies (optional)<input name="companies" placeholder="Atlassian, Stripe"></label>
-  <label>Search mode<select name="mode">
-    <option value="discover">Discover for me</option><option value="targets">My target companies</option><option value="hybrid">Hybrid: targets, then others</option></select></label>
-  <button id="go">Find internships</button><p id="msg" role="alert"></p>
-</form>
-<section>
-  <div class="panel"><h2>Progress</h2><ul id="log"><li>Nothing running yet.</li></ul></div>
-  <div class="panel filters">
-    <input id="f-company" placeholder="Company"><input id="f-location" placeholder="Location">
-    <label>Min score <input id="f-score" type="number" min="0" max="100" value="0"></label>
-    <select id="f-status"><option value="">Any status</option><option>OPEN</option><option>CLOSED</option><option>UNVERIFIED</option></select>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="InternQuest home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 18V6l7 8 7-8v12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </span>
+        <span>intern<span class="brand-light">quest</span></span>
+      </a>
+
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="primary-nav">
+        <a class="nav-link active" href="#overview" data-nav="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </a>
+        <a class="nav-link" href="#discover" data-nav="discover">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+          <span>Discover internships</span>
+          <span class="nav-count" id="nav-result-count">0</span>
+        </a>
+        <a class="nav-link" href="#profile" data-nav="profile">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5.5 20c.7-3.3 3.1-5 6.5-5s5.8 1.7 6.5 5"/></svg>
+          <span>Your profile</span>
+        </a>
+        <a class="nav-link" href="#activity" data-nav="activity">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M6.5 16V9m5 7V4m5 12v-4"/></svg>
+          <span>Search activity</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-profile">
+          <span class="avatar" id="sidebar-avatar">IQ</span>
+          <span class="profile-summary">
+            <strong id="sidebar-name">Your profile</strong>
+            <small id="sidebar-school">Add your details</small>
+          </span>
+          <span class="online-dot" aria-label="Profile saved in this browser"></span>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme">
+          <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v2m0 15v2m9.5-9.5h-2m-15 0h-2m16.2-6.7-1.4 1.4M6.7 17.3l-1.4 1.4m13.4 0-1.4-1.4M6.7 6.7 5.3 5.3"/></svg>
+          <span id="theme-label">Light appearance</span>
+          <span class="theme-switch" aria-hidden="true"><span></span></span>
+        </button>
+        <p class="sidebar-footnote">Built for your next opportunity.</p>
+      </div>
+    </aside>
+
+    <button class="nav-overlay" id="nav-overlay" type="button" aria-label="Close navigation" tabindex="-1"></button>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <button class="mobile-menu" id="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="breadcrumbs" id="breadcrumbs"><span>Workspace</span><span class="breadcrumb-slash">/</span><strong>Overview</strong></div>
+        <div class="topbar-actions">
+          <span class="live-indicator"><span></span> Real career pages</span>
+          <a class="button button-secondary topbar-button" href="#profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Update profile</span>
+          </a>
+        </div>
+      </header>
+
+      <main id="overview">
+        <section class="welcome-row">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> YOUR CAREER DASHBOARD</p>
+            <h1 id="welcome-title">Find your next <span>opportunity.</span></h1>
+            <p class="welcome-copy">Discover internships that fit your skills, goals, and graduation timeline.</p>
+          </div>
+          <a class="button button-primary" href="#profile">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Find internships
+          </a>
+        </section>
+
+        <section class="stats-grid" aria-label="Search summary">
+          <article class="stat-card">
+            <div class="stat-top"><span>Opportunities found</span><span class="stat-icon mint">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v12H4zM8 7.5V5h8v2.5M4 12h16m-10 0v2h4v-2"/></svg>
+            </span></div>
+            <div class="stat-value" id="stat-total">—</div>
+            <div class="stat-note">Across your latest search</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Confirmed open</span><span class="stat-icon green">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.2 4.2L19 7"/></svg>
+            </span></div>
+            <div class="stat-value" id="stat-open">—</div>
+            <div class="stat-note">Deadline or open status found</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Strong matches</span><span class="stat-icon violet">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>
+            </span></div>
+            <div class="stat-value" id="stat-strong">—</div>
+            <div class="stat-note">Match score of 80 or higher</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>Search sources</span><span class="stat-icon amber">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5a13.2 13.2 0 0 1 0 17M12 3.5a13.2 13.2 0 0 0 0 17"/></svg>
+            </span></div>
+            <div class="stat-value" id="stat-sources">—</div>
+            <div class="stat-note">Career pages represented in results</div>
+          </article>
+        </section>
+
+        <section class="insights-grid" aria-label="Opportunity insights">
+          <article class="surface chart-card">
+            <div class="section-heading">
+              <div><h2>Opportunity status</h2><p>Live status from the pages we read</p></div>
+              <span class="subtle-label">LATEST SEARCH</span>
+            </div>
+            <div class="status-chart-area">
+              <div class="donut-wrap">
+                <div class="donut-chart" id="status-chart" role="img" aria-label="No internship search results yet">
+                  <div class="donut-center"><strong id="donut-total">0</strong><span>found</span></div>
+                </div>
+              </div>
+              <div class="chart-legend" id="status-legend">
+                <button class="legend-item" type="button" data-filter-status="OPEN"><span class="legend-dot open-dot"></span><span>Confirmed open</span><strong id="legend-open">0</strong></button>
+                <button class="legend-item" type="button" data-filter-status="UNVERIFIED"><span class="legend-dot unverified-dot"></span><span>Unverified</span><strong id="legend-unverified">0</strong></button>
+                <button class="legend-item" type="button" data-filter-status="CLOSED"><span class="legend-dot closed-dot"></span><span>Closed</span><strong id="legend-closed">0</strong></button>
+              </div>
+            </div>
+            <p class="chart-hint">Select a status to filter your opportunities.</p>
+          </article>
+
+          <article class="surface chart-card fit-card">
+            <div class="section-heading">
+              <div><h2>Match quality</h2><p>How well listings fit your profile</p></div>
+              <span class="subtle-label">SCORE / 100</span>
+            </div>
+            <div class="score-bars" id="score-bars">
+              <button class="score-row" type="button" data-min-score="80">
+                <span class="score-label"><span>Excellent</span><span>80–100</span></span>
+                <span class="bar-track"><span class="bar-fill excellent-fill" id="bar-excellent"></span></span>
+                <strong id="count-excellent">0</strong>
+              </button>
+              <button class="score-row" type="button" data-min-score="60">
+                <span class="score-label"><span>Good</span><span>60–79</span></span>
+                <span class="bar-track"><span class="bar-fill good-fill" id="bar-good"></span></span>
+                <strong id="count-good">0</strong>
+              </button>
+              <button class="score-row" type="button" data-min-score="0">
+                <span class="score-label"><span>Worth a look</span><span>0–59</span></span>
+                <span class="bar-track"><span class="bar-fill fair-fill" id="bar-fair"></span></span>
+                <strong id="count-fair">0</strong>
+              </button>
+            </div>
+            <p class="chart-hint">Select a score range to filter your opportunities.</p>
+          </article>
+        </section>
+
+        <section class="workspace-grid">
+          <section class="surface profile-card" id="profile">
+            <div class="section-heading profile-heading">
+              <div>
+                <span class="step-label">PERSONALISE YOUR SEARCH</span>
+                <h2>Your profile</h2>
+                <p>Better details mean more relevant matches.</p>
+              </div>
+              <span class="profile-complete" id="profile-state">NOT SET UP</span>
+            </div>
+            <form id="form" novalidate>
+              <div class="form-section-label">ABOUT YOU</div>
+              <label class="field-label">Full name
+                <input name="name" autocomplete="name" placeholder="e.g. Alex Morgan" required>
+              </label>
+              <label class="field-label">College or university
+                <input name="college" autocomplete="organization" placeholder="e.g. University of California" required>
+              </label>
+              <div class="form-row">
+                <label class="field-label">Degree
+                  <input name="degree" placeholder="B.Tech" required>
+                </label>
+                <label class="field-label">Branch or major
+                  <input name="branch" placeholder="Computer Science" required>
+                </label>
+              </div>
+              <div class="form-row">
+                <label class="field-label">Current year
+                  <input name="year" type="number" min="1" max="6" placeholder="3" required>
+                </label>
+                <label class="field-label">Graduation year
+                  <input name="grad_year" type="number" min="2024" max="2035" placeholder="2027" required>
+                </label>
+              </div>
+
+              <div class="form-section-label preferences-label">PREFERENCES</div>
+              <label class="field-label">Your skills <span class="field-hint">Comma separated</span>
+                <input name="skills" placeholder="Python, SQL, React" required>
+              </label>
+              <label class="field-label">Preferred roles <span class="field-hint">Optional</span>
+                <input name="roles" placeholder="Software Engineer, Backend">
+              </label>
+              <label class="field-label">Preferred locations <span class="field-hint">Optional</span>
+                <input name="locations" placeholder="Bengaluru, Remote">
+              </label>
+              <div class="form-row">
+                <label class="field-label">Work mode
+                  <select name="work_mode"><option>Remote</option><option>Hybrid</option><option>On-site</option></select>
+                </label>
+                <label class="field-label">Search strategy
+                  <select name="mode">
+                    <option value="discover">Discover for me</option>
+                    <option value="targets">Target companies</option>
+                    <option value="hybrid">Targets, then discover</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field-label" id="companies-field">Target companies <span class="field-hint">For target-based searches</span>
+                <input name="companies" placeholder="Atlassian, Stripe">
+              </label>
+              <p class="form-error" id="msg" role="alert" aria-live="polite"></p>
+              <button class="button button-primary search-button" id="go" type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+                <span>Find internships</span>
+                <span class="button-spinner" aria-hidden="true"></span>
+              </button>
+              <p class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Your profile stays in this browser.</p>
+            </form>
+          </section>
+
+          <div class="results-column">
+            <section class="surface activity-card" id="activity">
+              <div class="section-heading">
+                <div><span class="step-label">SEARCH STATUS</span><h2>Search activity</h2></div>
+                <span class="activity-state" id="activity-state"><span></span><span id="activity-label">Ready when you are</span></span>
+              </div>
+              <div class="activity-progress" id="activity-progress" hidden><span></span></div>
+              <ul class="activity-log" id="log" aria-live="polite"><li class="log-empty">Your search updates will appear here.</li></ul>
+              <div class="error-box" id="errbox" hidden>
+                <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg><strong>Some pages could not be read</strong></p>
+                <ul id="errors"></ul>
+              </div>
+            </section>
+
+            <section class="opportunities-section" id="discover">
+              <div class="section-heading results-heading">
+                <div><span class="step-label">PERSONALISED FOR YOU</span><h2>Internship opportunities</h2><p id="results-caption">Run a search to see matched opportunities.</p></div>
+                <span class="result-total" id="result-total">0 results</span>
+              </div>
+
+              <div class="filter-panel">
+                <label class="search-input-wrap">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+                  <input id="f-search" type="search" placeholder="Search title or company" aria-label="Search title or company">
+                </label>
+                <label class="filter-input-wrap">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                  <input id="f-location" type="search" placeholder="Location" aria-label="Filter by location">
+                </label>
+                <label class="filter-select-wrap"><span class="sr-only">Filter by status</span>
+                  <select id="f-status"><option value="">All statuses</option><option value="OPEN">Confirmed open</option><option value="UNVERIFIED">Unverified</option><option value="CLOSED">Closed</option></select>
+                </label>
+                <label class="filter-select-wrap"><span class="sr-only">Sort opportunities</span>
+                  <select id="f-sort"><option value="score">Best match</option><option value="title">Title A–Z</option><option value="company">Company A–Z</option></select>
+                </label>
+                <label class="filter-range">Min score
+                  <input id="f-score" type="number" min="0" max="100" value="0" aria-label="Minimum match score">
+                </label>
+                <button class="clear-filters" id="clear-filters" type="button">Clear filters</button>
+              </div>
+
+              <div class="results-list" id="results" aria-live="polite">
+                <div class="empty-state surface">
+                  <span class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5M8 10.8h5.6"/></svg></span>
+                  <h3>Your next opportunity starts here</h3>
+                  <p>Complete your profile and run a search to find real internships matched to you.</p>
+                  <a class="text-link" href="#profile">Set up your profile <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <footer class="page-footer"><span>InternQuest</span><span>Opportunities, grounded in real career pages.</span></footer>
+      </main>
+    </div>
   </div>
-  <div id="results"></div>
-  <details class="panel" id="errbox" hidden><summary>Pages that could not be read</summary><ul id="errors"></ul></details>
-</section>
-</main>
-<script src="app.js"></script></body></html>
+  <script src="app.js"></script>
+</body>
+</html>
